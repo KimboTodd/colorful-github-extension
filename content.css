@@ -1,63 +1,75 @@
 :root {
-  --primary-color: #8e1f9c;
-  --secondary-color: #610e6c;
-  --gradient: linear-gradient(
+  --colorful-github-gradient: linear-gradient(
     -45deg,
-    rgb(253, 235, 255),
-    rgb(255, 243, 207),
-    rgb(165, 255, 255)
+    light-dark(rgb(253, 235, 255), rgb(37, 4, 41)),
+    light-dark(rgb(255, 243, 207), rgb(49, 39, 5)),
+    light-dark(rgb(165, 255, 255), rgb(4, 49, 49))
   );
+  --colorful-github-button-gradient: linear-gradient(
+    -180deg,
+    light-dark(#c32dd6, #6e137a) 0%,
+    light-dark(#8a1d9c, #440a4e) 90%
+  );
+
+  /* Primer design tokens: recolor every primary button, whatever its markup. */
+  --button-primary-bgColor-rest: light-dark(#8e1f9c, #610e6c) !important;
+  --button-primary-bgColor-hover: light-dark(#7d1a8a, #530b5d) !important;
+  --button-primary-bgColor-active: light-dark(#6c1677, #45094d) !important;
 }
 
+/*
+ * Card headers. Only names GitHub treats as public are listed here; headers
+ * with build-generated class names are tagged by content.js instead.
+ */
 .GlobalNav,
-.react-blob-view-header-sticky,
-.timeline-comment-header,
 .Box-header,
-[class*="LatestCommit-module__Box"],
-td.bgColor-muted {
-  background: var(--gradient) !important;
+.timeline-comment-header,
+.file-header,
+.bgColor-muted[class*="rounded-top"],
+[data-testid="comment-header"],
+[data-colorful-github] {
+  background: var(--colorful-github-gradient) !important;
   background-size: 400% 400% !important;
-  animation: gradient 18s ease infinite !important;
+  animation: colorful-github-gradient 18s ease infinite !important;
+}
+
+/* A header inside a bordered card needs the card's inner radius to fill its corners. */
+.timeline-comment-header,
+.bgColor-muted[class*="rounded-top"]:not(.border),
+:root [data-colorful-github="inset"] {
+  border-top-left-radius: calc(
+    var(--borderRadius-medium, 6px) - var(--borderWidth-thin, 1px)
+  ) !important;
+  border-top-right-radius: calc(
+    var(--borderRadius-medium, 6px) - var(--borderWidth-thin, 1px)
+  ) !important;
 }
 
 .Button--primary,
 .btn-primary,
 [data-variant="primary"] {
-  background: var(--gradient) !important;
-  background-image: linear-gradient(-180deg, #c32dd6 0%, #8a1d9c 90%) !important;
-  background-color: var(--primary-color) !important;
+  background-image: var(--colorful-github-button-gradient) !important;
 }
 
-@media (prefers-color-scheme: dark) {
+.Button--primary:hover,
+.btn-primary:hover,
+[data-variant="primary"]:hover {
+  filter: brightness(1.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
   .GlobalNav,
-  .react-blob-view-header-sticky,
-  .timeline-comment-header,
   .Box-header,
-  [class*="LatestCommit-module__Box"],
-  td.bgColor-muted {
-    background: linear-gradient(
-      -45deg,
-      rgb(37, 4, 41),
-      rgb(49, 39, 5),
-      rgb(4, 49, 49)
-    ) !important;
-    background-size: 400% 400% !important;
-    animation: gradient 18s ease infinite !important;
-  }
-
-  .Button--primary,
-  .btn-primary,
-  [data-variant="primary"] {
-    background-image: linear-gradient(
-      -180deg,
-      #6e137a 0%,
-      #440a4e 90%
-    ) !important;
-    background-color: var(--secondary-color) !important;
+  .timeline-comment-header,
+  .file-header,
+  .bgColor-muted[class*="rounded-top"],
+  [data-testid="comment-header"],
+  [data-colorful-github] {
+    animation: none !important;
   }
 }
 
-@keyframes gradient {
+@keyframes colorful-github-gradient {
   0% {
     background-position: 0% 50%;
   }
