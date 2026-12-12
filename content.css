@@ -28,7 +28,8 @@
 .bgColor-muted[class*="rounded-top"],
 [data-testid="comment-header"],
 [data-colorful-github] {
-  background: var(--colorful-github-gradient) !important;
+  /* Not the background shorthand: its !important position would pin the animation. */
+  background-image: var(--colorful-github-gradient) !important;
   background-size: 400% 400% !important;
   animation: colorful-github-gradient 18s ease infinite !important;
 }
