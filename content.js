@@ -133,5 +133,20 @@
     attributeFilter: ["class"],
   });
 
+  // Each gradient starts panning when its element is first styled, so one that
+  // appears later would be out of phase with its neighbours: a comment's caret
+  // would not match its header. Start them all from the same instant instead.
+  function synchronize(animations) {
+    for (const animation of animations) {
+      if (animation.animationName === ANIMATION) animation.startTime = 0;
+    }
+  }
+
+  document.addEventListener("animationstart", (event) => {
+    if (event.animationName !== ANIMATION) return;
+    synchronize(event.target.getAnimations({ subtree: true }));
+  });
+  synchronize(document.getAnimations());
+
   enqueue(document.body, true);
 })();

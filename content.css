@@ -1,9 +1,24 @@
 :root {
+  --colorful-github-pink: light-dark(rgb(253, 235, 255), rgb(37, 4, 41));
+  --colorful-github-yellow: light-dark(rgb(255, 243, 207), rgb(49, 39, 5));
+  --colorful-github-cyan: light-dark(rgb(165, 255, 255), rgb(4, 49, 49));
+
   --colorful-github-gradient: linear-gradient(
     -45deg,
-    light-dark(rgb(253, 235, 255), rgb(37, 4, 41)),
-    light-dark(rgb(255, 243, 207), rgb(49, 39, 5)),
-    light-dark(rgb(165, 255, 255), rgb(4, 49, 49))
+    var(--colorful-github-pink),
+    var(--colorful-github-yellow),
+    var(--colorful-github-cyan)
+  );
+  /*
+   * The colors that pass a header's left edge while its gradient pans: the
+   * header shows a quarter of its image at a time, so its left edge only ever
+   * reaches the last three quarters of the gradient.
+   */
+  --colorful-github-left-edge-gradient: linear-gradient(
+    to left,
+    var(--colorful-github-pink) -33.33%,
+    var(--colorful-github-yellow) 33.33%,
+    var(--colorful-github-cyan) 100%
   );
   --colorful-github-button-gradient: linear-gradient(
     -180deg,
@@ -46,6 +61,17 @@
   ) !important;
 }
 
+/*
+ * The caret pointing from a comment to its author's avatar sits outside the
+ * header, so it pans its own image, wide enough that the caret shows a single
+ * color: the one at the header's left edge.
+ */
+.timeline-comment--caret::after {
+  background-image: var(--colorful-github-left-edge-gradient) !important;
+  background-size: 10000% 100% !important;
+  animation: colorful-github-gradient 18s ease infinite !important;
+}
+
 .Button--primary,
 .btn-primary,
 [data-variant="primary"] {
@@ -65,7 +91,8 @@
   .file-header,
   .bgColor-muted[class*="rounded-top"],
   [data-testid="comment-header"],
-  [data-colorful-github] {
+  [data-colorful-github],
+  .timeline-comment--caret::after {
     animation: none !important;
   }
 }

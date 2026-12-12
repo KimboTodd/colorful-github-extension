@@ -39,4 +39,5 @@ Colors are written with `light-dark()`, which follows the theme chosen in GitHub
 
 - `!important` is required: GitHub's styles are specific enough to win otherwise.
 - A header inside a bordered card needs a radius 1px smaller than the card's, or a sliver of the page shows at the corners. `content.js` marks those headers with `data-colorful-github="inset"`.
+- The caret that points from a comment to its author's avatar is drawn outside the header, so it gets its own gradient showing the color at the header's left edge. `content.js` starts every gradient from the same instant so the two stay matched.
 - The animation stops when the operating system asks for reduced motion.
