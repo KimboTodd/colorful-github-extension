@@ -6,9 +6,7 @@
   const ATTR = "data-colorful-github";
   const ANIMATION = "colorful-github-gradient";
   const SKIPPED_SUBTREES = "svg, pre, code, table, textarea";
-  const CONTROLS = "a, button, input, select, summary, [role=button]";
   const PINNED_ANCESTOR_DEPTH = 3;
-  const MIN_WIDTH = 200;
 
   const px = (value) => parseFloat(value) || 0;
 
@@ -18,6 +16,7 @@
     document.documentElement.appendChild(probe);
     const color = getComputedStyle(probe).backgroundColor;
     probe.remove();
+    // Transparent means the token is gone; matching on it would tag everything.
     return color === "rgba(0, 0, 0, 0)" ? null : color;
   }
 
@@ -54,16 +53,11 @@
   function tag(el, mutedColor) {
     if (el.hasAttribute(ATTR)) return;
     const style = getComputedStyle(el);
-    const alreadyStyled = style.animationName === ANIMATION;
-    const isMutedHeader =
-      style.backgroundColor === mutedColor &&
-      el.offsetWidth >= MIN_WIDTH &&
-      !el.matches(CONTROLS) &&
-      (isHeaderShaped(style) || isPinned(el));
-    if (!alreadyStyled && !isMutedHeader) return;
-
-    const inset = isHeaderShaped(style) && isInsideBorderedCard(el, style);
-    if (inset || !alreadyStyled) el.setAttribute(ATTR, inset ? "inset" : "");
+    if (style.backgroundColor !== mutedColor) return;
+    const headerShaped = isHeaderShaped(style);
+    if (!headerShaped && !isPinned(el)) return;
+    const inset = headerShaped && isInsideBorderedCard(el, style);
+    el.setAttribute(ATTR, inset ? "inset" : "");
   }
 
   function* elementsUnder(root, deep) {
@@ -81,41 +75,20 @@
 
   // Element -> whether its descendants need checking too.
   const pending = new Map();
-  let currentScan = null;
-  let scheduled = false;
 
-  function schedule() {
-    if (scheduled) return;
-    scheduled = true;
-    requestIdleCallback(drain, { timeout: 500 });
-  }
-
-  function drain(deadline) {
-    scheduled = false;
+  function scanPending() {
     const mutedColor = resolveMutedColor();
-    if (!mutedColor) return;
-
-    let budget = 500;
-    while (deadline.timeRemaining() > 1 || (deadline.didTimeout && budget > 0)) {
-      if (!currentScan) {
-        const entry = pending.entries().next().value;
-        if (!entry) return;
-        const [root, deep] = entry;
-        pending.delete(root);
-        if (!root.isConnected) continue;
-        currentScan = elementsUnder(root, deep);
+    if (mutedColor) {
+      for (const [root, deep] of pending) {
+        for (const el of elementsUnder(root, deep)) tag(el, mutedColor);
       }
-      const next = currentScan.next();
-      if (next.done) currentScan = null;
-      else tag(next.value, mutedColor);
-      budget--;
     }
-    schedule();
+    pending.clear();
   }
 
   function enqueue(root, deep) {
+    if (pending.size === 0) requestIdleCallback(scanPending, { timeout: 500 });
     pending.set(root, deep || pending.get(root) === true);
-    schedule();
   }
 
   // A class change can turn an existing element into a header, e.g. a bar

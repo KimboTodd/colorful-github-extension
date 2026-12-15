@@ -26,10 +26,13 @@
     light-dark(#8a1d9c, #440a4e) 90%
   );
 
-  /* Primer design tokens: recolor every primary button, whatever its markup. */
-  --button-primary-bgColor-rest: light-dark(#8e1f9c, #610e6c) !important;
-  --button-primary-bgColor-hover: light-dark(#7d1a8a, #530b5d) !important;
-  --button-primary-bgColor-active: light-dark(#6c1677, #45094d) !important;
+  --colorful-github-pan: colorful-github-gradient 18s ease infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --colorful-github-pan: none;
+  }
 }
 
 /*
@@ -46,7 +49,7 @@
   /* Not the background shorthand: its !important position would pin the animation. */
   background-image: var(--colorful-github-gradient) !important;
   background-size: 400% 400% !important;
-  animation: colorful-github-gradient 18s ease infinite !important;
+  animation: var(--colorful-github-pan) !important;
 }
 
 /* A header inside a bordered card needs the card's inner radius to fill its corners. */
@@ -69,7 +72,7 @@
 .timeline-comment--caret::after {
   background-image: var(--colorful-github-left-edge-gradient) !important;
   background-size: 10000% 100% !important;
-  animation: colorful-github-gradient 18s ease infinite !important;
+  animation: var(--colorful-github-pan) !important;
 }
 
 .Button--primary,
@@ -82,19 +85,6 @@
 .btn-primary:hover,
 [data-variant="primary"]:hover {
   filter: brightness(1.1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .GlobalNav,
-  .Box-header,
-  .timeline-comment-header,
-  .file-header,
-  .bgColor-muted[class*="rounded-top"],
-  [data-testid="comment-header"],
-  [data-colorful-github],
-  .timeline-comment--caret::after {
-    animation: none !important;
-  }
 }
 
 @keyframes colorful-github-gradient {

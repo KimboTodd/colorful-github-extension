@@ -23,11 +23,10 @@ Two files are injected into every `https://github.com/*` page:
 
 ### Finding elements without depending on GitHub's class names
 
-GitHub is mid-migration from server-rendered [Primer CSS](https://primer.style/css) to [Primer React](https://primer.style/components). The React pages use build-generated class names such as `Box_3__eg9tXU`, which change between GitHub releases and carry no meaning to match on. So the extension relies on three things that are part of GitHub's design system instead, in this order of preference:
+GitHub is mid-migration from server-rendered [Primer CSS](https://primer.style/css) to [Primer React](https://primer.style/components). The React pages use build-generated class names such as `Box_3__eg9tXU`, which change between GitHub releases and carry no meaning to match on. So the extension relies on two things that are part of GitHub's design system instead, in this order of preference:
 
-1. **Design tokens.** Primary buttons take their colors from `--button-primary-bgColor-*`. `content.css` overrides those tokens, so every primary button is recolored whatever its markup.
-2. **Public names.** `content.css` lists only class names and attributes that GitHub writes by hand: Primer CSS classes (`.Box-header`, `.timeline-comment-header`, `.file-header`, `.btn-primary`), utility classes (`.bgColor-muted`), and `data-*` attributes (`[data-variant="primary"]`, `[data-testid="comment-header"]`).
-3. **How a header is drawn.** Everything else is found by `content.js`. A header is an element whose background is the `--bgColor-muted` token and which either has rounded top corners with square bottom corners (a card header) or sits in a `position: sticky` bar. New pages that follow GitHub's design system are picked up without changes here.
+1. **Public names.** `content.css` lists only class names and attributes that GitHub writes by hand: Primer CSS classes (`.Box-header`, `.timeline-comment-header`, `.file-header`, `.btn-primary`), utility classes (`.bgColor-muted`), and `data-*` attributes (`[data-variant="primary"]`, `[data-testid="comment-header"]`).
+2. **How a header is drawn.** Everything else is found by `content.js`. A header is an element whose background is the `--bgColor-muted` token and which either has rounded top corners with square bottom corners (a card header) or sits in a `position: sticky` bar. New pages that follow GitHub's design system are picked up without changes here.
 
 `content.js` skips the contents of tables, code blocks and SVGs to stay cheap on large diffs, so a header inside a table needs a selector in `content.css`.
 
