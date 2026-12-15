@@ -7,6 +7,7 @@
   const ANIMATION = "colorful-github-gradient";
   const SKIPPED_SUBTREES = "svg, pre, code, table, textarea";
   const PINNED_ANCESTOR_DEPTH = 3;
+  const BATCH_SIZE = 200;
 
   const px = (value) => parseFloat(value) || 0;
 
@@ -75,20 +76,46 @@
 
   // Element -> whether its descendants need checking too.
   const pending = new Map();
+  let scan = null;
+  let scheduled = false;
 
-  function scanPending() {
-    const mutedColor = resolveMutedColor();
-    if (mutedColor) {
-      for (const [root, deep] of pending) {
-        for (const el of elementsUnder(root, deep)) tag(el, mutedColor);
-      }
+  function* pendingElements() {
+    while (pending.size > 0) {
+      const [root, deep] = pending.entries().next().value;
+      pending.delete(root);
+      yield* elementsUnder(root, deep);
     }
-    pending.clear();
+  }
+
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    requestIdleCallback(scanPending, { timeout: 500 });
+  }
+
+  // A long rendered file has tens of thousands of elements, so the scan stops
+  // when the idle period runs out and resumes in the next one.
+  function scanPending(deadline) {
+    scheduled = false;
+    const mutedColor = resolveMutedColor();
+    if (!mutedColor) return pending.clear();
+
+    scan ??= pendingElements();
+    for (let checked = 1; ; checked++) {
+      const { value: el, done } = scan.next();
+      if (done) {
+        scan = null;
+        return;
+      }
+      tag(el, mutedColor);
+      if (checked % BATCH_SIZE === 0 && deadline.timeRemaining() < 1) break;
+    }
+    schedule();
   }
 
   function enqueue(root, deep) {
-    if (pending.size === 0) requestIdleCallback(scanPending, { timeout: 500 });
     pending.set(root, deep || pending.get(root) === true);
+    schedule();
   }
 
   // A class change can turn an existing element into a header, e.g. a bar
