@@ -9,7 +9,7 @@
       "matches": [
         "https://github.com/*"
       ],
-      "js": ["content.js"],
+      "js": [],
       "css": ["content.css"]
     }
   ],
