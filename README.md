@@ -16,15 +16,23 @@ To pick up CSS changes, click the reload icon on the extension card in `chrome:/
 
 ## How it works
 
-`content.css` is injected into every `https://github.com/*` page and targets specific elements with a gradient animation and custom primary button colors.
+`content.css` is injected into every `https://github.com/*` page. It draws the animated gradient and the primary button colors. There is no script.
 
-## GitHub's partial migration
+### Choosing selectors
 
-GitHub is mid-migration from old server-rendered [Primer CSS](https://primer.style/css) to new [Primer React](https://primer.style/components) components. Some pages use old classes, some use new — so `content.css` targets both.
+GitHub is mid-migration from server-rendered [Primer CSS](https://primer.style/css) to [Primer React](https://primer.style/components). The React pages use build-generated class names such as `Box_3__eg9tXU`, whose suffix changes between GitHub releases, so a selector that depends on one stops matching without warning. In order of preference, the stylesheet uses:
 
-Key patterns:
+1. **Names GitHub writes by hand:** Primer CSS classes (`.Box-header`, `.timeline-comment-header`, `.file-header`, `.btn-primary`), utility classes (`.bgColor-muted`), and `data-*` attributes (`[data-variant="primary"]`, `[data-testid="comment-header"]`).
+2. **The readable part of a generated name, an id suffix, or position,** where nothing better exists: `[class*="IssueBodyHeaderContainer"]`, `[id$="-list-view-metadata"]`, and the children of `.react-blob-view-header-sticky`. These are the ones most likely to need updating when a header goes grey.
 
-- **New React components** use stable `data-*` attributes (e.g. `[data-variant="primary"]`) and semantic class names like `GlobalNav`
-- **Old server-rendered pages** still use Primer CSS classes like `.Box-header`, `.btn-primary`
-- **CSS module classes** (e.g. `LatestCommit-module__Box__HASH`) have unstable hashes — use `[class*="LatestCommit-module__Box"]` partial matches instead
-- `!important` is required — GitHub's styles are specific enough to win otherwise
+### Themes
+
+Colors are written with `light-dark()`, which follows the theme chosen in GitHub's appearance settings rather than the operating system's.
+
+### Notes for changing the CSS
+
+- `!important` is required: GitHub's styles are specific enough to win otherwise.
+- The gradient is set with `background-image`, not `background`: the shorthand's `!important` position would stop the animation from moving it.
+- A header inside a bordered card needs a radius 1px smaller than the card's, or a sliver of the page shows at the corners.
+- The caret that points from a comment to its author's avatar is drawn outside the header, so it gets its own gradient showing the color at the header's left edge.
+- The animation stops when the operating system asks for reduced motion.
