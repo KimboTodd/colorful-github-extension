@@ -23,7 +23,7 @@ To pick up CSS changes, click the reload icon on the extension card in `chrome:/
 GitHub is mid-migration from server-rendered [Primer CSS](https://primer.style/css) to [Primer React](https://primer.style/components). The React pages use build-generated class names such as `Box_3__eg9tXU`, whose suffix changes between GitHub releases, so a selector that depends on one stops matching without warning. In order of preference, the stylesheet uses:
 
 1. **Names GitHub writes by hand:** Primer CSS classes (`.Box-header`, `.timeline-comment-header`, `.file-header`, `.btn-primary`), utility classes (`.bgColor-muted`), and `data-*` attributes (`[data-variant="primary"]`, `[data-testid="comment-header"]`).
-2. **The readable part of a generated name, an id suffix, or position,** where nothing better exists: `[class*="IssueBodyHeaderContainer"]`, `[id$="-list-view-metadata"]`, and the children of `.react-blob-view-header-sticky`. These are the ones most likely to need updating when a header goes grey.
+2. **The readable part of a generated name, an id suffix, or position,** where nothing better exists: `[class*="IssueBodyHeaderContainer"]`, `[id$="-list-view-metadata"]`, and the pinned bar on file and directory pages, found by its position under `.react-blob-view-header-sticky` and `.react-blob-sticky-header`. These are the ones most likely to need updating when a header goes grey.
 
 ### Themes
 
